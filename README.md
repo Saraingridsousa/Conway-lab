@@ -2,9 +2,11 @@
 
 Simulador interativo do autômato celular de John Conway em **JavaScript e WebGL**. A grade de 60 × 40 células roda no navegador, sem bibliotecas e sem instalação.
 
+**[Abrir a demo no navegador](https://saraingridsousa.github.io/conway-lab/)**
+
 ## Como rodar
 
-Baixe o código em **Code → Download ZIP**, extraia os arquivos e abra `index.html` em um navegador com WebGL habilitado. O tabuleiro começa com um planador.
+Baixe o código em **Code → Download ZIP**, extraia os arquivos e abra `index.html` no navegador. O tabuleiro começa com um planador. O WebGL é o modo principal de renderização; quando não está disponível, a demo usa Canvas 2D mantendo os mesmos controles e regras.
 
 - **Clique ou toque** na grade para alternar o estado de uma célula. No teclado, use as setas e Espaço.
 - **Iniciar / Pausar** deixa a evolução automática; **Avançar geração** permite estudar um passo por vez.
