@@ -26,6 +26,21 @@ function setup(){
   gl.uniform2f(key,...(cursor||[-1,-1]));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  };
 }
+function setup2d(){
+ const ctx=canvas.getContext('2d');
+ if(!ctx) throw Error('Canvas 2D indisponível.');
+ return ()=>{
+  const width=Math.max(1,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2))),height=Math.max(1,Math.round(width*H/W));
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  const cw=width/W,ch=height/H,gap=Math.min(cw,ch)*.14;
+  ctx.fillStyle='#162538';ctx.fillRect(0,0,width,height);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   ctx.fillStyle=cells[y*W+x]?'#71e7b5':'#0a1423';
+   ctx.fillRect(x*cw+gap/2,y*ch+gap/2,cw-gap,ch-gap);
+  }
+  if(cursor){ctx.strokeStyle='#ffcb78';ctx.lineWidth=Math.max(1,gap);ctx.strokeRect(cursor[0]*cw+gap/2,cursor[1]*ch+gap/2,cw-gap,ch-gap);}
+ };
+}
 function refresh(){render();$('counter').textContent='Geração '+generation+' · '+cells.reduce((a,b)=>a+b,0)+' células vivas';}
 function step(){cells=Conway.next(cells,W,H,$('wrap').checked);generation++;refresh();}
 function pause(){clearInterval(timer);timer=null;$('play').textContent='Iniciar';$('step').disabled=false;}
@@ -33,7 +48,10 @@ function start(){timer=setInterval(step,1000/Number($('speed').value));$('play')
 function reset(){pause();generation=0;cells.fill(0);}
 function load(){reset();for(const [x,y] of presets[$('pattern').value])cells[(20+y-1)*W+(30+x-1)]=1;refresh();}
 function fail(){pause();$('error').hidden=false;$('error').textContent='Não foi possível abrir o tabuleiro em WebGL. Experimente outro navegador ou verifique se a aceleração de hardware está habilitada.';for(const b of document.querySelectorAll('fieldset button,fieldset input,fieldset select'))b.disabled=true;}
-try{render=setup();}catch(e){console.error(e);fail();return;}
+try{render=setup();}catch(e){
+ try{render=setup2d(); $('error').hidden=false; $('error').style.color='#a3f3d3'; $('error').setAttribute('role','status'); $('error').textContent='Modo compatível: Canvas 2D.';}
+ catch(f){console.error(e,f);fail();return;}
+}
 $('play').onclick=()=>timer===null?start():pause();$('step').onclick=step;
 $('clear').onclick=()=>{reset();refresh();};$('random').onclick=()=>{reset();for(let i=0;i<cells.length;i++)cells[i]=Math.random()<.24?1:0;refresh();};
 $('load').onclick=load;$('speed').oninput=()=>{$('speed-value').value=$('speed').value;if(timer!==null){pause();start();}};
